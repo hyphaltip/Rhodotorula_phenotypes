@@ -1,0 +1,66 @@
+[
+ {
+  "trait": "Iron db (yellowing)",
+  "n": 249,
+  "h2": 0.955,
+  "ci_lo": 0.86,
+  "ci_hi": 0.985,
+  "perm_p": 0.002
+ },
+ {
+  "trait": "Iron dL",
+  "n": 249,
+  "h2": 0.0,
+  "ci_lo": 0.0,
+  "ci_hi": 0.125,
+  "perm_p": 1.0
+ },
+ {
+  "trait": "Iron da",
+  "n": 249,
+  "h2": 0.0,
+  "ci_lo": 0.0,
+  "ci_hi": 0.925,
+  "perm_p": 1.0
+ },
+ {
+  "trait": "Copper db",
+  "n": 269,
+  "h2": 0.995,
+  "ci_lo": 0.995,
+  "ci_hi": 0.995,
+  "perm_p": 0.002
+ },
+ {
+  "trait": "Cadmium db",
+  "n": 263,
+  "h2": 0.99,
+  "ci_lo": 0.955,
+  "ci_hi": 0.995,
+  "perm_p": 0.002
+ },
+ {
+  "trait": "Zinc db",
+  "n": 263,
+  "h2": 0.955,
+  "ci_lo": 0.82,
+  "ci_hi": 0.99,
+  "perm_p": 0.002
+ },
+ {
+  "trait": "Lead db",
+  "n": 260,
+  "h2": 0.615,
+  "ci_lo": 0.0,
+  "ci_hi": 0.91,
+  "perm_p": 0.012
+ },
+ {
+  "trait": "Chromium db",
+  "n": 265,
+  "h2": 0.97,
+  "ci_lo": 0.865,
+  "ci_hi": 0.99,
+  "perm_p": 0.002
+ }
+]
