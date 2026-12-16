@@ -131,7 +131,7 @@ Gene-level test (not done). The existing OrthoFinder run (Results_Nov29) covers 
 
 ## 11. Caveats
 
-1. Yes/no threshold (+2) is arbitrary; check sensitivity at +1, +1.5, +3.
+1. Yes/no threshold (+2) is arbitrary and the binary calls are sensitive to it. Iron yes calls: 48 at +1, 29 at +1.5, 21 at +2, 4 at +3 (of 249). Copper: 105, 101, 85, 49 (of 269). Cadmium: 67, 31, 17, 4 (of 263). Chromium drops from 50 at +1 to 3 at +2. Base the analysis on the continuous score; treat yes/no as a display convenience.
 2. Heritability and association are dominated by lineage structure; they cannot separate genetics from batch or plate effects in this design.
 3. Each strain-metal pair comes from one plate run, so batch and metal are confounded.
 4. Colour is relative to the plate control. Dark copper, lead and chromium colonies can partly reflect dark plate backgrounds.

@@ -1,0 +1,152 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Rhodotorula colour explorer</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;color:#222;background:#fafafa}
+header{padding:10px 14px;background:#fff;border-bottom:1px solid #ddd;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+main{display:flex;gap:16px;padding:12px;align-items:flex-start;flex-wrap:wrap}
+canvas{border:1px solid #bbb;background:#fff;cursor:crosshair}
+#side{width:320px}
+#side img{width:160px;height:160px;border:1px solid #bbb;display:block;background:#eee}
+button{padding:5px 10px;margin:2px;cursor:pointer}
+button.sel{background:#2a6;color:#fff}
+.hint{font-size:13px;color:#555}
+table{border-collapse:collapse;font-size:13px}
+td,th{border-bottom:1px solid #ddd;padding:2px 6px;text-align:left}
+</style></head><body>
+<header>
+<label>x <select id="xax"><option value="a">a* (green-red)</option><option value="b" selected>b* (blue-yellow)</option><option value="h">hue angle</option><option value="L">lightness L*</option><option value="pc1">PC1</option><option value="pc2">PC2</option></select></label>
+<label>y <select id="yax"><option value="a">a*</option><option value="b" selected>b*</option><option value="C">chroma C*</option><option value="L">lightness L*</option><option value="pc2">PC2</option><option value="pc3">PC3</option></select></label>
+<label>view <select id="view"><option value="axes">axes</option><option value="wheel">colour wheel (hue angle, chroma)</option></select></label>
+<label>dots coloured by <select id="colmode"><option value="lab">rendered colour</option><option value="cluster">k-means cluster</option><option value="class">automatic class</option><option value="mine">my class</option></select></label>
+<button id="exportBtn">Download my classes (CSV)</button>
+<button id="clearBtn">Clear my classes</button>
+</header>
+<main>
+<canvas id="plot" width="760" height="620"></canvas>
+<div id="side">
+<div id="filters" class="hint">Show class:</div>
+<img id="thumb" alt="" src="">
+<div id="info" class="hint">Hover a dot to see the strain and its tile. Click a dot to select it.</div>
+<div style="margin-top:8px">
+<label>My class for selected strain:
+<select id="myclass">
+<option value="">(none)</option>
+<option>white</option><option>yellow</option><option>orange</option><option>pink</option><option>red</option><option>other</option>
+</select></label>
+</div>
+<div id="counts" style="margin-top:10px"></div>
+</div>
+</main>
+<script>
+const CLASSES = ['white','yellow','orange','pink','red','other'];
+const COL = {white:'#f4f4f4',yellow:'#e8c53a',orange:'#e7822f',pink:'#e889a6',red:'#c02a2a',other:'#888'};
+let data = [];
+let mine = JSON.parse(localStorage.getItem('rhodo_my_classes') || '{}');
+let sel = null, hover = null, showOnly = null;
+const cvs = document.getElementById('plot'), ctx = cvs.getContext('2d');
+const M = {l:70, r:20, t:20, b:50};
+function labToRgb(L,a,b){
+  let y=(L+16)/116, x=a/500+y, z=y-b/200;
+  const f=t=> t>0.206897 ? t*t*t : (t-16/116)/7.787;
+  x=0.95047*f(x); y=1.0*f(y); z=1.08883*f(z);
+  let r= 3.2406*x-1.5372*y-0.4986*z, g=-0.9689*x+1.8758*y+0.0415*z, bl=0.0557*x-0.2040*y+1.0570*z;
+  const gam=t=>{t = t<=0.0031308 ? 12.92*t : 1.055*Math.pow(t,1/2.4)-0.055; return Math.max(0,Math.min(255,Math.round(t*255)));};
+  return 'rgb('+gam(r)+','+gam(g)+','+gam(bl)+')';
+}
+function val(d, k){
+  if (k==='h') return d.h; if (k==='C') return d.C; if (k==='pc1') return d.pc1; if (k==='pc2') return d.pc2; if (k==='pc3') return d.pc3; return d[k];
+}
+function axisRange(k){
+  const vals = data.map(d=>val(d,k)); return [Math.min(...vals), Math.max(...vals)];
+}
+function myOf(d){ return mine[d.strain] || ''; }
+function shownClass(d){ return myOf(d) || d.auto_class; }
+const CL_COL = ['#1f77b4','#ff7f0e','#2ca02c','#d62728','#9467bd','#8c564b','#e377c2','#7f7f7f'];
+function colourOf(d){
+  const mode = document.getElementById('colmode').value;
+  if (mode === 'cluster' && d.cluster !== undefined) return CL_COL[d.cluster % CL_COL.length];
+  if (mode === 'class') return COL[d.auto_class] || '#888';
+  if (mode === 'mine') return COL[myOf(d)] || '#ccc';
+  return labToRgb(d.L, d.a, d.b);
+}
+function drawWheel(){
+  const cx0 = cvs.width/2, cy0 = cvs.height/2, R = Math.min(cvs.width, cvs.height)/2 - 40;
+  ctx.clearRect(0,0,cvs.width,cvs.height);
+  ctx.strokeStyle = '#ccc';
+  for (let r = 1; r <= 4; r++) { ctx.beginPath(); ctx.arc(cx0, cy0, R*r/4, 0, 2*Math.PI); ctx.stroke(); }
+  ctx.fillStyle = '#555'; ctx.font = '12px system-ui';
+  const deg_ = String.fromCharCode(176);
+  for (let deg = 0; deg < 360; deg += 30) {
+    const a = deg*Math.PI/180; ctx.beginPath(); ctx.moveTo(cx0, cy0); ctx.lineTo(cx0+R*Math.cos(a), cy0-R*Math.sin(a)); ctx.stroke();
+    ctx.fillText(deg + deg_, cx0+(R+14)*Math.cos(a)-10, cy0-(R+14)*Math.sin(a)+4);
+  }
+  const cmax = Math.max(...data.map(d=>d.C)) || 1;
+  for (const d of data) {
+    if (showOnly && shownClass(d)!==showOnly) continue;
+    const a = d.h*Math.PI/180, rr = d.C/cmax*R;
+    const x = cx0 + rr*Math.cos(a), y = cy0 - rr*Math.sin(a);
+    ctx.beginPath(); ctx.arc(x, y, d===sel?7:(d===hover?6:4), 0, 2*Math.PI);
+    ctx.fillStyle = colourOf(d); ctx.fill(); ctx.lineWidth = d===sel?2.5:0.8; ctx.strokeStyle = d===sel?'#000':'#555'; ctx.stroke();
+    d._x = x; d._y = y;
+  }
+  ctx.fillStyle = '#333'; ctx.fillText('hue angle; radius = chroma (scaled to max)', 10, 16);
+}
+function draw(){
+  if (document.getElementById('view').value === 'wheel') { drawWheel(); return; }
+  const xk = document.getElementById('xax').value, yk = document.getElementById('yax').value;
+  const [x0,x1] = axisRange(xk), [y0,y1] = axisRange(yk);
+  const W = cvs.width - M.l - M.r, H = cvs.height - M.t - M.b;
+  const px = v => M.l + (v - x0) / (x1 - x0 || 1) * W;
+  const py = v => M.t + H - (v - y0) / (y1 - y0 || 1) * H;
+  ctx.clearRect(0,0,cvs.width,cvs.height);
+  ctx.strokeStyle = '#999'; ctx.strokeRect(M.l, M.t, W, H);
+  ctx.fillStyle = '#333'; ctx.font = '12px system-ui';
+  ctx.fillText(xk + ' ->', cvs.width/2 - 20, cvs.height - 12);
+  ctx.save(); ctx.translate(16, cvs.height/2 + 20); ctx.rotate(-Math.PI/2); ctx.fillText(yk + ' ->', 0, 0); ctx.restore();
+    for (const d of data) {
+    const cls = shownClass(d);
+    if (showOnly && cls !== showOnly) continue;
+    const x = px(val(d,xk)), y = py(val(d,yk));
+    ctx.beginPath(); ctx.arc(x, y, (d===sel?7:(d===hover?6:4)), 0, 2*Math.PI);
+    ctx.fillStyle = colourOf(d);
+    ctx.fill();
+    ctx.lineWidth = (d===sel?2.5:0.8); ctx.strokeStyle = d===sel ? '#000' : '#555'; ctx.stroke();
+    d._x = x; d._y = y;
+  }
+}
+function nearest(mx,my){
+  let best=null, bd=1e9;
+  for (const d of data){ if (d._x===undefined) continue; if (showOnly && shownClass(d)!==showOnly) continue;
+    const dd=(d._x-mx)**2+(d._y-my)**2; if (dd<bd){bd=dd; best=d;} }
+  return bd<100 ? best : null;
+}
+cvs.addEventListener('mousemove', e => { const r=cvs.getBoundingClientRect(); const d=nearest(e.clientX-r.left, e.clientY-r.top); if (d!==hover){ hover=d; draw(); if (d) showInfo(d); } });
+cvs.addEventListener('click', e => { const r=cvs.getBoundingClientRect(); const d=nearest(e.clientX-r.left, e.clientY-r.top); if (d){ sel=d; showInfo(d); document.getElementById('myclass').value = myOf(d); draw(); } });
+function showInfo(d){
+  document.getElementById('thumb').src = d.tile;
+  document.getElementById('info').innerHTML = '<b>' + d.name + '</b> (strain ' + d.strain + ')<br>L* ' + d.L.toFixed(1) + '  a* ' + d.a.toFixed(1) + '  b* ' + d.b.toFixed(1) + '<br>hue ' + d.h.toFixed(0) + '  chroma ' + d.C.toFixed(1) + '<br>auto class: ' + d.auto_class + '  my class: ' + (myOf(d) || '-') + '<br>colonies used: ' + d.n + (d.cluster !== undefined ? '<br>cluster ' + d.cluster : '');
+}
+document.getElementById('myclass').addEventListener('change', e => { if (!sel) return; if (e.target.value) mine[sel.strain] = e.target.value; else delete mine[sel.strain]; localStorage.setItem('rhodo_my_classes', JSON.stringify(mine)); draw(); renderCounts(); });
+function renderFilters(){
+  const f = document.getElementById('filters'); f.innerHTML = 'Show class: ';
+  const all = document.createElement('button'); all.textContent='all'; all.onclick=()=>{showOnly=null; renderFilters(); draw();}; if(!showOnly) all.className='sel'; f.appendChild(all);
+  for (const c of CLASSES){ const b=document.createElement('button'); b.textContent=c; b.onclick=()=>{showOnly=c; renderFilters(); draw();}; if(showOnly===c) b.className='sel'; f.appendChild(b); }
+}
+function renderCounts(){
+  const rows = CLASSES.map(c => { const a = data.filter(d=>d.auto_class===c).length; const m = data.filter(d=>myOf(d)===c).length; return '<tr><td>'+c+'</td><td>'+a+'</td><td>'+m+'</td></tr>'; }).join('');
+  document.getElementById('counts').innerHTML = '<table><tr><th>class</th><th>automatic</th><th>mine</th></tr>' + rows + '</table>';
+}
+document.getElementById('view').addEventListener('change', draw);
+document.getElementById('colmode').addEventListener('change', draw);
+document.getElementById('xax').addEventListener('change', draw);
+document.getElementById('yax').addEventListener('change', draw);
+document.getElementById('exportBtn').onclick = () => {
+  const lines = ['strain,name,auto_class,my_class,L,a,b'];
+  for (const d of data) lines.push([d.strain, '"'+d.name+'"', d.auto_class, myOf(d), d.L, d.a, d.b].join(','));
+  const blob = new Blob([lines.join('\n')+'\n'], {type:'text/csv'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'my_colour_classes.csv'; a.click();
+};
+document.getElementById('clearBtn').onclick = () => { if (confirm('Clear all your colour classes?')) { mine = {}; localStorage.setItem('rhodo_my_classes', '{}'); renderCounts(); draw(); } };
+Promise.all([fetch('manifest.json').then(r=>r.json()), fetch('clusters.json').then(r=>r.json()).catch(()=>({}))]).then(([j, cl]) => { data = j.map(d => Object.assign(d, cl[d.strain] || {})); renderFilters(); renderCounts(); draw(); }).catch(e => { document.getElementById('info').textContent = 'Could not load manifest.json: ' + e; });
+</script>
+</body></html>
