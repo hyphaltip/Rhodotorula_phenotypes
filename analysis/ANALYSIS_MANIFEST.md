@@ -427,3 +427,5 @@ Rerun on the curated strain table (Cr, Cu, Pb; groups from `strain_curation`; no
 
 ### gwas_dh4148 (2026-10-09)
 GWAS (GEMMA), lineage analysis, dose-0 consistency, growth rate, IC50 and non-additive tests for the 126-strain panel on the DH4148 reference. See `analysis/gwas_dh4148/GWAS_DH4148.md` and D-61.
+
+- [colour_yellowing_2026-12-16](colour_yellowing_2026-12-16/YELLOWING_ANALYSIS.md): iron yellowing across strains: how the yellowing score is computed, reliability, heritability, phylogenetic signal, ancestral states, figures.
