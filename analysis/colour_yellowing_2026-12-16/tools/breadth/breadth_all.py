@@ -6,6 +6,7 @@ from numpy.linalg import lstsq
 from PIL import Image, ImageDraw
 import zarr
 import multiprocessing as mp
+from itertools import groupby
 WDX = '/bigdata/stajichlab/jstajich/projects/adhesionPred/_workdir/rhodo_mannoprotein_2026-12-11'
 DIRP = '/bigdata/stajichlab/shared/projects/Rhodotorula/Rhodotorula_Phenotyping/Heavy_Metals/ArrayedHeavyMetalScreen/Data/Latest'
 PROC = '/bigdata/stajichlab/shared/projects/Rhodotorula/Rhodotorula_Phenotyping/Heavy_Metals/ArrayedHeavyMetalScreen/Data/Processed/'
@@ -35,7 +36,7 @@ for d in glob.glob(PROC + '*/*/results/*/zarr'):
         if n_.endswith('.ome.zarr'): store.setdefault(n_[:-9], os.path.join(d, n_))
 by_strain = defaultdict(list)
 for r in rows: by_strain[str(r['Metadata_Strain'])].append(r)
-TILE = 130; COLS = 4
+TILE = 130; COLS = 8
 def build(s):
     try:
         rs = by_strain[s]
@@ -49,18 +50,23 @@ def build(s):
             m = np.median(np.array([r['adj'] for r in tr[k]]), axis=0)
             best = min(tr[k], key=lambda r: np.linalg.norm(r['adj'] - m))
             pick.append((k, best, cen, len(tr[k])))
-        nrow = math.ceil(len(pick) / COLS)
+        slots = []; row = 0
+        for comp, grp in groupby(pick, key=lambda p: p[0][0]):
+            items = list(grp)
+            for start in range(0, len(items), COLS):
+                for c, it in enumerate(items[start:start + COLS]): slots.append((row, c, it))
+                row += 1
+        nrow = row
         im = Image.new('RGB', (COLS * (TILE + 4), nrow * (TILE + 44) + 22), 'white')
         dr = ImageDraw.Draw(im)
         dr.text((4, 4), 'strain ' + s + ' (' + str(NAME.get(s, '')) + ') - one colony per condition, colour size-adjusted and centred on plate', fill='black')
-        for i, (k, r, cen, n) in enumerate(pick):
+        for rr_, cc_, (k, r, cen, n) in slots:
             gz = zarr.open(store[r['Metadata_ImageName']], mode='r')
             H, W0 = gz['rgb']['labels']['objmap']['0'].shape
             h_ = max(40, int(1.2 * max(r['Bbox_MaxRR'] - r['Bbox_MinRR'], r['Bbox_MaxCC'] - r['Bbox_MinCC']) / 2) + 10)
             cy, cx = int(r['Bbox_CenterRR']), int(r['Bbox_CenterCC'])
             y0, x0 = max(0, cy - h_), max(0, cx - h_); y1, x1 = min(H, cy + h_), min(W0, cx + h_)
             arr = np.clip(np.transpose(np.asarray(gz['rgb']['0'][:, y0:y1, x0:x1]), (1, 2, 0)).astype(np.float32) / 257.0, 0, 255).astype(np.uint8)
-            rr_, cc_ = divmod(i, COLS)
             x_, y_ = cc_ * (TILE + 4), 22 + rr_ * (TILE + 44)
             im.paste(Image.fromarray(arr).resize((TILE, TILE), Image.LANCZOS), (x_, y_))
             dr.text((x_ + 2, y_ + TILE + 2), k[0] + ' ' + ('%g' % k[1]) + ' (n%d)' % n, fill='black')
