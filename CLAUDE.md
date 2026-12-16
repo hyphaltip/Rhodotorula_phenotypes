@@ -72,6 +72,7 @@ This repository is a **mycelium-enabled living repository**. It carries its own 
 
 ### While Working
 
+- **Figures in reports:** every generated figure a report refers to must be embedded in that report (Markdown image syntax, relative path) and, where a PDF exists, linked to the PDF next to it. Generate a PDF alongside each PNG so the link is always available. Do not mention a figure by path alone.
 - Follow analysis conventions: every analysis gets its own folder with UPPER_SNAKE_CASE.md documentation, scripts, outputs, reports
 - Follow statistical conventions: report effect sizes, confidence intervals, document assumptions
 - **Follow robust-analysis conventions** (`.living/conventions/robust-analysis/`): fail loudly on unexpected data, assert shapes/types/ranges, log row counts at every step, run sensitivity analyses for every decision, test null hypotheses via permutation/bootstrap

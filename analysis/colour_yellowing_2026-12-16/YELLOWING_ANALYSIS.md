@@ -52,7 +52,7 @@ Contrast = iron delta b* minus the mean of chromium and copper delta b*. Stronge
 
 Strain 123 (TFCN_25-333Y-2) is yellow on iron (+5.9) but goes redder and less yellow on cadmium, lead and zinc (delta b* -9 to -12, delta a* +7 to +12). It shows little change on chromium and copper relative to its own control. An earlier informal reading that it turns yellow on cadmium and lead was not supported: the shift there is toward red.
 
-Figures: figures/tree_db_by_metal.png (see section 7).
+Figures: both embedded in section 7, with PDF links.
 
 ## 6. Heritability and phylogenetic structure
 
@@ -74,11 +74,19 @@ Pagel's lambda (phylogenetic signal, phylosig): iron 0.91 (p = 5e-6), copper 0.9
 
 ## 7. Figures
 
-- figures/tree_db_by_metal.png: the 277-tip midpoint-rooted tree, with one heatmap column per metal showing each strain's delta b* (blue is less yellow, red is yellower). Built by scripts/phylo_traits.R with ggtree.
-- figures/tree_yes_no_ancestral_iron.png: the same tree with the iron yes/no call and ancestral P(yellow) at the internal nodes (ace, ARD model, discrete).
-- Ancestral values: results/iron_ancestral_nodes.tsv (node id, P(yellow), ancestral delta b* from fastAnc). These are reconstructions and have not yet been interpreted.
+Figure 1: per-metal yellowing on the tree. Each strain's delta b* for each metal, as a heatmap column (blue is less yellow, red is yellower). Built by scripts/phylo_traits.R with ggtree.
 
-Figure note: the first tree PNG is 110 KB at 110 dpi; the PDF versions and the scripts are on the HPCC working folder.
+![Per-metal yellowing on the 277-tip tree](figures/tree_db_by_metal.png)
+
+PDF: [tree_db_by_metal.pdf](figures/tree_db_by_metal.pdf)
+
+Figure 2: iron yes/no calls per strain, and ancestral P(yellow) on the internal nodes (ace, ARD model, discrete).
+
+![Iron yes/no calls and ancestral states](figures/tree_yes_no_ancestral_iron.png)
+
+PDF: [tree_yes_no_ancestral_iron.pdf](figures/tree_yes_no_ancestral_iron.pdf)
+
+Ancestral values: results/iron_ancestral_nodes.tsv (node id, P(yellow), ancestral delta b* from fastAnc). These are reconstructions and have not yet been interpreted.
 
 ## 8. Batch check and replicates (what did not resolve it)
 
