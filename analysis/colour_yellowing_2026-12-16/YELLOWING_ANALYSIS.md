@@ -86,6 +86,24 @@ Figure 2: iron yes/no calls per strain, and ancestral P(yellow) on the internal 
 
 PDF: [tree_yes_no_ancestral_iron.pdf](figures/tree_yes_no_ancestral_iron.pdf)
 
+Figure 3: the full 277-tip tree with readable isolate labels (each tip shows isolate, numeric ID and species), with the same per-metal heatmap as Figure 1.
+
+![Full tree with isolate labels, per-metal yellowing](figures/tree_db_by_metal_labelled.png)
+
+PDF: [tree_db_by_metal_labelled.pdf](figures/tree_db_by_metal_labelled.pdf)
+
+Figure 4: R. mucilaginosa subtree (199 tips), same heatmap. Rooted at the midpoint of the subtree.
+
+![R. mucilaginosa subtree with per-metal yellowing](figures/tree_mucilaginosa_db.png)
+
+PDF: [tree_mucilaginosa_db.pdf](figures/tree_mucilaginosa_db.pdf)
+
+Figure 5: R. dairenensis subtree (10 tips) with three outgroups: the three non-dairenensis tips nearest the dairenensis clade by tree distance (TFCN_186DK3-2 [16] and DBVPG_10348 [302], both unnamed Rhodotorula sp., and DBVPG_6660 [315], R. mucilaginosa). Two dairenensis proteomes share the isolate name DBVPG_3853 (IDs 192 and 195), so labels carry the numeric ID. Two tips have no colour data for any metal (see the heatmap).
+
+![R. dairenensis subtree with outgroups](figures/tree_dairenensis_db.png)
+
+PDF: [tree_dairenensis_db.pdf](figures/tree_dairenensis_db.pdf)
+
 Ancestral values: results/iron_ancestral_nodes.tsv (node id, P(yellow), ancestral delta b* from fastAnc). These are reconstructions and have not yet been interpreted.
 
 ## 8. Batch check and replicates (what did not resolve it)
