@@ -115,3 +115,6 @@ algorithms/functional_annotation/results/kofamscan/*.detail.txt
 analysis/candidate_gene_alignment/results/snpeff_pilot/*.vcf
 analysis/candidate_gene_alignment/results/snpeff_pilot/*.vcf.gz
 analysis/candidate_gene_alignment/results/snpeff_pilot/*.vcf.gz.tbi
+
+# Exception: colour-yellowing result tables are committed by request (small TSV/JSON, consumed by YELLOWING_ANALYSIS.md).
+!analysis/colour_yellowing_2026-12-16/results/
